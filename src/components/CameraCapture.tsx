@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Camera, ImageIcon, RefreshCw } from "lucide-react";
+import { haptics, play, sounds } from "../lib/feedback";
 
 type CameraCaptureProps = {
   onImageSelected: (dataUrl: string) => void;
@@ -51,6 +52,8 @@ export default function CameraCapture({ onImageSelected, className }: CameraCapt
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const handlePick = () => {
+    haptics.light?.();
+    play(sounds.tap);
     fileInputRef.current?.click();
   };
 
@@ -60,6 +63,8 @@ export default function CameraCapture({ onImageSelected, className }: CameraCapt
     const downscaled = await downscaleImageDataUrl(dataUrl);
     setPreview(downscaled);
     onImageSelected(downscaled);
+    play(sounds.capture);
+    haptics.medium?.();
   };
 
   return (
@@ -95,7 +100,11 @@ export default function CameraCapture({ onImageSelected, className }: CameraCapt
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => handlePick()}
+              onClick={() => {
+                haptics.light?.();
+                play(sounds.tap);
+                handlePick();
+              }}
               className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 hover:bg-gray-50"
             >
               <ImageIcon className="h-4 w-4" />
@@ -104,6 +113,8 @@ export default function CameraCapture({ onImageSelected, className }: CameraCapt
             <button
               type="button"
               onClick={() => {
+                haptics.medium?.();
+                play(sounds.tap);
                 setPreview(null);
                 onImageSelected("");
               }}

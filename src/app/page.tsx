@@ -3,6 +3,7 @@ import Image from "next/image";
 import React from "react";
 import Tabs, { TabKey } from "../components/Tabs";
 import CameraCapture from "../components/CameraCapture";
+import { haptics, play, sounds } from "../lib/feedback";
 
 export default function Home() {
   const [active, setActive] = React.useState<TabKey>("capture");
@@ -13,6 +14,8 @@ export default function Home() {
 
   const analyze = async () => {
     if (!imageDataUrl) return;
+    haptics.light?.();
+    play(sounds.tap);
     setLoading(true);
     setError("");
     setResult("");
@@ -25,9 +28,12 @@ export default function Home() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed");
       setResult(json.result as string);
+      haptics.success?.();
+      play(sounds.success);
       setActive("analysis");
     } catch (e: any) {
       setError(e.message || "Something went wrong");
+      haptics.error?.();
     } finally {
       setLoading(false);
     }
@@ -63,7 +69,7 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4" draggable={false}>
             <div className="rounded-xl border bg-white p-4">
               {result ? (
                 <div className="whitespace-pre-wrap leading-relaxed">
@@ -75,7 +81,11 @@ export default function Home() {
             </div>
             <button
               type="button"
-              onClick={() => setActive("capture")}
+              onClick={() => {
+                haptics.medium?.();
+                play(sounds.tap);
+                setActive("capture");
+              }}
               className="rounded-lg border px-4 py-2 hover:bg-gray-50"
             >
               Back to Capture
